@@ -173,8 +173,8 @@ const App = () => {
     // Your main App component's componentDidMountmethod may be a good place.
     tracker.init();
 
-    // Drain any uploads that were queued but not completed in a previous session.
-    store.dispatch(processUploadQueue());
+    // Uploads left over from a previous session are not drained from here:
+    // the HTTP client does not exist yet. See `drainUploadQueueWhenReady`.
 
     // Register OS-level background task to retry pending uploads when the app
     // is backgrounded or killed. stopOnTerminate: false + startOnBoot: true

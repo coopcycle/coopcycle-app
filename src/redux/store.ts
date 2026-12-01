@@ -21,6 +21,7 @@ import NetInfoMiddleware from './middlewares/NetInfoMiddleware';
 import PushNotificationMiddleware from './middlewares/PushNotificationMiddleware';
 import SentryMiddleware from './middlewares/SentryMiddleware';
 import {
+  drainUploadQueueWhenReady,
   refetchMyTasksOnTaskListUpdated,
   ringOnTaskListUpdated,
 } from './Courier/taskMiddlewares';
@@ -37,6 +38,8 @@ const middlewares = [
   ReduxAsyncQueue,
   NetInfoMiddleware,
   AppStateMiddleware,
+  // Before HttpMiddleware, so the HTTP client exists when it drains the queue
+  drainUploadQueueWhenReady,
   HttpMiddleware,
   apiSlice.middleware,
   ApiStateMiddleware,

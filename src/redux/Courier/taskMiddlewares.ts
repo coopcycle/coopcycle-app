@@ -1,8 +1,9 @@
 import { AppState } from 'react-native';
 import { AnyAction, Dispatch } from '@reduxjs/toolkit';
 
-import { LOGOUT_SUCCESS, addNotification } from '../App/actions';
-import { LOAD_TASKS_SUCCESS } from './taskActions';
+import { LOGOUT_SUCCESS, addNotification, appStateChanged } from '../App/actions';
+import { selectIsAuthenticated } from '../App/selectors';
+import { LOAD_TASKS_SUCCESS, processUploadQueue } from './taskActions';
 import { selectTasks } from './taskSelectors';
 import { EVENT as EVENT_TASK_COLLECTION } from '../../domain/TaskCollection';
 import { apiSlice } from '../api/slice';
@@ -109,6 +110,51 @@ export const refetchMyTasksOnTaskListUpdated = ({
     }
 
     dispatch(apiSlice.util.invalidateTags(['MyTasks']));
+
+    return result;
+  };
+};
+
+/**
+ * Uploads the proof-of-delivery files a previous session left in the queue.
+ *
+ * Completing a task only queues its files and starts the upload a moment
+ * later, so locking the phone or closing the app right away leaves them
+ * behind. Asking for a drain when the app mounts did nothing: the HTTP client
+ * is only created once the server and the credentials are restored, so the
+ * files waited for the next completion with files, if any.
+ *
+ * The queue is drained when the user becomes authenticated — which is how
+ * every launch ends up, background ones included — and whenever the app comes
+ * back to the foreground.
+ *
+ * Must come before `HttpMiddleware`: the drain reads the HTTP client as soon
+ * as it starts, and `HttpMiddleware` only (re)creates it once the action is
+ * reduced, so it has to be done by the time this one resumes.
+ */
+export const drainUploadQueueWhenReady = ({
+  getState,
+  dispatch,
+}: {
+  getState: () => RootState;
+  dispatch: Dispatch;
+}) => {
+  return (next: (action: AnyAction) => unknown) => (action: AnyAction) => {
+    const wasAuthenticated = selectIsAuthenticated(getState());
+    const result = next(action);
+    const isAuthenticated = selectIsAuthenticated(getState());
+
+    if (!isAuthenticated) {
+      return result;
+    }
+
+    const hasAuthenticated = !wasAuthenticated;
+    const isBackInForeground =
+      appStateChanged.match(action) && action.payload === 'active';
+
+    if (hasAuthenticated || isBackInForeground) {
+      dispatch(processUploadQueue());
+    }
 
     return result;
   };
