@@ -20,6 +20,7 @@ import {
   updateCarts,
 } from '../Checkout/actions';
 import { selectRestaurant } from '../Checkout/selectors';
+import { clearUploadQueue } from '../Courier/taskActions';
 import {
   selectHttpClient,
   selectInitialRouteName,
@@ -758,6 +759,10 @@ export function resetServer() {
       await user.logout();
       dispatch(logoutSuccess());
     }
+
+    // Not on logout: a courier who logs out right after a round must not lose
+    // the proof of delivery that has not been uploaded yet.
+    await dispatch(clearUploadQueue());
 
     dispatch(clearAddress());
     dispatch(setBaseURL(null));

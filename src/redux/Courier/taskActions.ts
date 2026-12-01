@@ -444,6 +444,20 @@ export function processUploadQueue() {
   };
 }
 
+/**
+ * Throws away the files still waiting to be uploaded.
+ *
+ * For when the app is pointed at another server: the queued files belong to
+ * tasks of the previous one, which the new server would reject.
+ */
+export function clearUploadQueue() {
+  return async function () {
+    const jobs = await UploadQueue.clear();
+
+    jobs.forEach(job => discardUploadedFile(job.fileUri));
+  };
+}
+
 export function reportIncident(
   task,
   description = null,

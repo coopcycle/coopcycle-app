@@ -101,4 +101,18 @@ async function recordFailedAttempt(id: string): Promise<boolean> {
   });
 }
 
-export default { enqueue, getPending, markDone, recordFailedAttempt };
+/**
+ * Empties the queue.
+ *
+ * @returns the jobs that were removed, so their files can be deleted
+ */
+async function clear(): Promise<UploadJob[]> {
+  return mutex.runExclusive(async () => {
+    const existing = await read();
+    await write([]);
+
+    return existing;
+  });
+}
+
+export default { enqueue, getPending, markDone, recordFailedAttempt, clear };
