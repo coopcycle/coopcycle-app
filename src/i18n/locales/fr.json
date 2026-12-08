@@ -12,7 +12,7 @@
     "SHIFTS": "Créneaux",
     "MY_SHIFTS": "Mes créneaux",
     "ON_DUTY": "En service",
-    "OFF_DUTY": "Hors service",
+    "OFF_DUTY": "Pas en service",
     "ON_DUTY_SINCE": "En service · {{time}}",
     "GO_OFF_DUTY": "Terminer le service",
     "GO_OFF_DUTY_CONFIRM": "Vous êtes en service depuis {{since}}. Terminer le service maintenant ?",
