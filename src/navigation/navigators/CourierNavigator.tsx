@@ -1,6 +1,7 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
 import { useNavigation } from '@react-navigation/native';
+import { HeaderTitle } from '@react-navigation/elements';
 import { Icon } from '@/components/ui/icon';
 import { List, Map, ScanBarcode, Settings, X } from 'lucide-react-native'
 import React from 'react';
@@ -57,7 +58,12 @@ const Tabs = () => {
         screenOptions={({ navigation }) => ({
           ...screenOptions,
           tabBarShowLabel: false,
-          headerTitle: i18n.t('COURIER'),
+          // With time tracking, the duty switch takes the title's place:
+          // the header is too narrow for both next to the buttons.
+          headerTitle: props => (
+            <DutyToggle fallback={<HeaderTitle {...props} />} />
+          ),
+          title: i18n.t('COURIER'),
           headerLeft: () => <HeaderLeftButton navigation={navigation} />,
           headerRight: () => <HeaderRightBody navigation={navigation} />,
         })}>
@@ -97,7 +103,6 @@ function HeaderCourierButtons({ navigation }) {
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-      <DutyToggle />
       <HeaderButtons>
         {isBarcodeEnabled &&
         <HeaderButton iconName="scan" onPress={() => navigation.navigate('CourierBarcode')} /> }

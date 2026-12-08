@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, AppState } from 'react-native';
+import { Alert, AppState, Text } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 import { useSelector } from 'react-redux';
 
@@ -41,6 +41,22 @@ describe('DutyToggle', () => {
 
     expect(queryByTestId('courierDutyToggle')).toBeNull();
     expect(useGetDutyStatusQuery).not.toHaveBeenCalled();
+  });
+
+  it('shows the fallback title when time tracking is off or loading', () => {
+    useSelector.mockReturnValue(false);
+    const fallback = <Text>Courier</Text>;
+
+    const off = render(<DutyToggle fallback={fallback} />);
+    expect(off.getByText('Courier')).toBeTruthy();
+    expect(off.queryByTestId('courierDutyToggle')).toBeNull();
+
+    useSelector.mockReturnValue(true);
+    useGetDutyStatusQuery.mockReturnValue({ data: undefined, refetch: jest.fn() });
+
+    const loading = render(<DutyToggle fallback={fallback} />);
+    expect(loading.getByText('Courier')).toBeTruthy();
+    expect(loading.queryByTestId('courierDutyToggle')).toBeNull();
   });
 
   it('goes on duty in one tap', () => {

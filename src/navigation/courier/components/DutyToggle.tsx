@@ -27,7 +27,6 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
     flexDirection: 'row',
-    marginRight: 4,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
@@ -43,11 +42,17 @@ const styles = StyleSheet.create({
   },
 });
 
+type Props = {
+  // Rendered instead of the switch when there is nothing to show
+  // (time tracking off, status still loading)
+  fallback?: React.ReactNode;
+};
+
 /**
  * Time tracking: the courier's on/off duty switch. A shift counts from the
  * moment they go on duty; the server stamps the time.
  */
-function DutyToggleButton() {
+function DutyToggleButton({ fallback = null }: Props) {
   const { t } = useTranslation();
   const color = usePrimaryContentColor();
 
@@ -65,12 +70,12 @@ function DutyToggleButton() {
   }, [refetch]);
 
   if (!data) {
-    return null;
+    return fallback;
   }
 
   // Switched off on the server: still let a courier on duty clock out
   if (!data.enabled && !data.onDuty) {
-    return null;
+    return fallback;
   }
 
   const onPress = () => {
@@ -111,7 +116,7 @@ function DutyToggleButton() {
       ) : (
         <View style={[styles.dot, { backgroundColor: dotColor }]} />
       )}
-      <Text style={[styles.label, { color }]}>
+      <Text numberOfLines={1} style={[styles.label, { color }]}>
         {data.onDuty
           ? data.since
             ? t('ON_DUTY_SINCE', { time: moment(data.since).format('LT') })
@@ -122,13 +127,13 @@ function DutyToggleButton() {
   );
 }
 
-export default function DutyToggle() {
+export default function DutyToggle({ fallback = null }: Props) {
   const isTimeTrackingEnabled = useSelector(selectIsTimeTrackingEnabled);
 
   // Don't even query /api/me/duty on instances without time tracking
   if (!isTimeTrackingEnabled) {
-    return null;
+    return fallback;
   }
 
-  return <DutyToggleButton />;
+  return <DutyToggleButton fallback={fallback} />;
 }
