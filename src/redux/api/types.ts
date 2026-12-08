@@ -333,10 +333,21 @@ export type TimeTrackingEntry = {
   status: TimeTrackingStatus;
 };
 
+// One clock-in/out of the courier, with the published shift it counts against
+export type DutySession = {
+  startedAt: string;
+  endedAt: string | null; // null while still on duty
+  workedMinutes: number;
+  shift: Uri | null;
+  activity: string | null;
+};
+
 export type MyTimeTracking = {
   week: string | null;
   enabled: boolean;
   entries: TimeTrackingEntry[];
+  // Missing on servers older than the clock-ins screen
+  sessions?: DutySession[];
 };
 
 export type ShiftWaitlistEntry = JsonLdEntity & {
