@@ -1,6 +1,7 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
 import { useNavigation } from '@react-navigation/native';
+import { HeaderTitle } from '@react-navigation/elements';
 import { Icon } from '@/components/ui/icon';
 import { List, Map, ScanBarcode, Settings, X } from 'lucide-react-native'
 import React from 'react';
@@ -24,6 +25,7 @@ import {
   TasksFilterSheetProvider,
   useTasksFilterSheet,
 } from '../courier/TasksFilterSheet';
+import DutyToggle from '../courier/components/DutyToggle';
 
 const styles = StyleSheet.create({
   // Sits on the corner of the funnel icon; the border keeps it readable
@@ -56,7 +58,12 @@ const Tabs = () => {
         screenOptions={({ navigation }) => ({
           ...screenOptions,
           tabBarShowLabel: false,
-          headerTitle: i18n.t('COURIER'),
+          // With time tracking, the duty switch takes the title's place:
+          // the header is too narrow for both next to the buttons.
+          headerTitle: props => (
+            <DutyToggle fallback={<HeaderTitle {...props} />} />
+          ),
+          title: i18n.t('COURIER'),
           headerLeft: () => <HeaderLeftButton navigation={navigation} />,
           headerRight: () => <HeaderRightBody navigation={navigation} />,
         })}>
@@ -95,29 +102,31 @@ function HeaderCourierButtons({ navigation }) {
   const filterSheet = useTasksFilterSheet();
 
   return (
-    <HeaderButtons>
-      {isBarcodeEnabled &&
-      <HeaderButton iconName="scan" onPress={() => navigation.navigate('CourierBarcode')} /> }
-      {/*
-      Tasks can be filtered out of a screen that otherwise looks complete, so
-      the button says when any filter beyond the defaults is on.
-      */}
-      <View>
-        <HeaderButton
-          iconName={hasCustomFilters ? 'funnel' : 'funnel-outline'}
-          onPress={() => filterSheet?.openFilters()}
-          testID="courierFiltersBtn"
-        />
-        {hasCustomFilters && (
-          <View
-            style={styles.filtersChip}
-            pointerEvents="none"
-            testID="courierFiltersChip"
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <HeaderButtons>
+        {isBarcodeEnabled &&
+        <HeaderButton iconName="scan" onPress={() => navigation.navigate('CourierBarcode')} /> }
+        {/*
+        Tasks can be filtered out of a screen that otherwise looks complete, so
+        the button says when any filter beyond the defaults is on.
+        */}
+        <View>
+          <HeaderButton
+            iconName={hasCustomFilters ? 'funnel' : 'funnel-outline'}
+            onPress={() => filterSheet?.openFilters()}
+            testID="courierFiltersBtn"
           />
-        )}
-      </View>
-      <HeaderButton iconName="settings-outline" onPress={() => navigation.navigate('CourierSettings')} />
-    </HeaderButtons>
+          {hasCustomFilters && (
+            <View
+              style={styles.filtersChip}
+              pointerEvents="none"
+              testID="courierFiltersChip"
+            />
+          )}
+        </View>
+        <HeaderButton iconName="settings-outline" onPress={() => navigation.navigate('CourierSettings')} />
+      </HeaderButtons>
+    </View>
   )
 }
 

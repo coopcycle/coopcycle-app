@@ -7,6 +7,8 @@ import { DateOnlyString } from '../../utils/date-types';
 import { Task } from '../../types/task';
 import {
   Address,
+  DutyStatus,
+  MyTimeTracking,
   FailureReason,
   HolidayRequest,
   HolidayRequestPayload,
@@ -45,6 +47,8 @@ export const apiSlice = createApi({
     'MyShifts',
     'OpenShifts',
     'MyHolidayRequests',
+    'DutyStatus',
+    'MyTimeTracking',
   ],
   // The "endpoints" represent operations and requests for this server
   // nodeId is passed in JSON-LD '@id' key, https://www.w3.org/TR/2014/REC-json-ld-20140116/#node-identifiers
@@ -562,6 +566,44 @@ export const apiSlice = createApi({
       }),
       invalidatesTags: ['MyShifts', 'OpenShifts'],
     }),
+    // Time tracking: going on/off duty. The server stamps the time, the app
+    // only says which way.
+    getDutyStatus: builder.query<DutyStatus, void>({
+      query: () => 'api/me/duty',
+      providesTags: ['DutyStatus'],
+    }),
+    setDutyStatus: builder.mutation<DutyStatus, boolean>({
+      query: (onDuty: boolean) => ({
+        url: 'api/me/duty',
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/ld+json',
+          Accept: 'application/ld+json',
+        },
+        body: JSON.stringify({ onDuty }),
+      }),
+      async onQueryStarted(onDuty, { dispatch, queryFulfilled }) {
+        // Flip the toggle right away; the response brings the real `since`
+        const patch = dispatch(
+          apiSlice.util.updateQueryData('getDutyStatus', undefined, draft => {
+            draft.onDuty = onDuty;
+          }),
+        );
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(
+            apiSlice.util.upsertQueryData('getDutyStatus', undefined, data),
+          );
+        } catch {
+          patch.undo();
+        }
+      },
+      invalidatesTags: ['MyTimeTracking'],
+    }),
+    getMyTimeTracking: builder.query<MyTimeTracking, DateOnlyString>({
+      query: (week: DateOnlyString) => `api/me/time_tracking?week=${week}`,
+      providesTags: ['MyTimeTracking'],
+    }),
     getMyHolidayRequests: builder.query<
       HolidayRequest[],
       { after: DateOnlyString; before: DateOnlyString } | void
@@ -651,6 +693,9 @@ export const {
   useGetMyHolidayRequestsQuery,
   usePostHolidayRequestMutation,
   useDeleteHolidayRequestMutation,
+  useGetDutyStatusQuery,
+  useSetDutyStatusMutation,
+  useGetMyTimeTrackingQuery,
 } = apiSlice;
 
 export const clearApiState = apiSlice.util.resetApiState;

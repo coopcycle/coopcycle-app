@@ -7,6 +7,7 @@ import { useStackNavigatorScreenOptions } from '../styles';
 import { HeaderButtons, HeaderButton } from '../../components/HeaderButton';
 import ShiftsHome from '../shift/ShiftsHome';
 import MyShiftsPage from '../shift/MyShiftsPage';
+import ClockInsPage from '../shift/ClockInsPage';
 import OpenShiftsPage from '../shift/OpenShiftsPage';
 import HolidayRequestsPage from '../shift/HolidayRequestsPage';
 import NewHolidayRequest from '../shift/NewHolidayRequest';
@@ -45,6 +46,11 @@ export default () => {
         name="MyShifts"
         component={MyShiftsPage}
         options={{ title: i18n.t('MY_SHIFTS') }}
+      />
+      <Stack.Screen
+        name="ClockIns"
+        component={ClockInsPage}
+        options={{ title: i18n.t('MY_CLOCK_INS') }}
       />
       <Stack.Screen
         name="OpenShifts"

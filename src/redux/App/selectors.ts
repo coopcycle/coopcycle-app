@@ -148,6 +148,14 @@ export const selectShowShiftsDrawerItem = createSelector(
     isAuthenticated && user.hasRole('ROLE_COURIER') && !!shiftPlanningEnabled,
 );
 
+// Time tracking (going on/off duty from the app) is switched on in the web
+// app's shift settings, and exposed in /api/settings
+export const selectIsTimeTrackingEnabled = createSelector(
+  selectShowShiftsDrawerItem,
+  state => state.app.settings.shift_time_tracking_enabled,
+  (showShifts, timeTrackingEnabled) => showShifts && !!timeTrackingEnabled,
+);
+
 export const selectServersWithURL = createSelector(
   state => state.app.servers,
   servers => {

@@ -1,6 +1,11 @@
 import { moment } from '@/src/shared';
 import { DateOnlyString } from '../../utils/date-types';
-import { HolidayRequest, Shift, ShiftActivity } from '../../redux/api/types';
+import {
+  DutySession,
+  HolidayRequest,
+  Shift,
+  ShiftActivity,
+} from '../../redux/api/types';
 
 // How far ahead the reminder sync looks. This is *not* what the screens show:
 // they page week by week (see `getWeekRange`), while reminders always have to
@@ -141,4 +146,38 @@ export function isAssignedToShift(shift: Shift, username: string): boolean {
 
 export function isWaitlistedForShift(shift: Shift, username: string): boolean {
   return shift.waitlist.some(e => e.user.username === username);
+}
+
+/**
+ * Duty sessions grouped by the local day they started, keeping the server's
+ * order (most recent first).
+ */
+export function groupSessionsByDay(sessions: DutySession[]): {
+  day: string;
+  data: DutySession[];
+}[] {
+  const days: string[] = [];
+  const byDay: Record<string, DutySession[]> = {};
+
+  sessions.forEach(session => {
+    const day = moment(session.startedAt).format('YYYY-MM-DD');
+    if (!byDay[day]) {
+      byDay[day] = [];
+      days.push(day);
+    }
+    byDay[day].push(session);
+  });
+
+  return days.map(day => ({ day, data: byDay[day] }));
+}
+
+// 508 → "8h28", 45 → "45 min", 120 → "2h00"
+export function formatMinutes(minutes: number): string {
+  const total = Math.max(0, Math.round(minutes));
+  if (total < 60) {
+    return `${total} min`;
+  }
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  return `${h}h${String(m).padStart(2, '0')}`;
 }
