@@ -24,6 +24,7 @@ import {
   TasksFilterSheetProvider,
   useTasksFilterSheet,
 } from '../courier/TasksFilterSheet';
+import DutyToggle from '../courier/components/DutyToggle';
 
 const styles = StyleSheet.create({
   // Sits on the corner of the funnel icon; the border keeps it readable
@@ -95,29 +96,32 @@ function HeaderCourierButtons({ navigation }) {
   const filterSheet = useTasksFilterSheet();
 
   return (
-    <HeaderButtons>
-      {isBarcodeEnabled &&
-      <HeaderButton iconName="scan" onPress={() => navigation.navigate('CourierBarcode')} /> }
-      {/*
-      Tasks can be filtered out of a screen that otherwise looks complete, so
-      the button says when any filter beyond the defaults is on.
-      */}
-      <View>
-        <HeaderButton
-          iconName={hasCustomFilters ? 'funnel' : 'funnel-outline'}
-          onPress={() => filterSheet?.openFilters()}
-          testID="courierFiltersBtn"
-        />
-        {hasCustomFilters && (
-          <View
-            style={styles.filtersChip}
-            pointerEvents="none"
-            testID="courierFiltersChip"
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <DutyToggle />
+      <HeaderButtons>
+        {isBarcodeEnabled &&
+        <HeaderButton iconName="scan" onPress={() => navigation.navigate('CourierBarcode')} /> }
+        {/*
+        Tasks can be filtered out of a screen that otherwise looks complete, so
+        the button says when any filter beyond the defaults is on.
+        */}
+        <View>
+          <HeaderButton
+            iconName={hasCustomFilters ? 'funnel' : 'funnel-outline'}
+            onPress={() => filterSheet?.openFilters()}
+            testID="courierFiltersBtn"
           />
-        )}
-      </View>
-      <HeaderButton iconName="settings-outline" onPress={() => navigation.navigate('CourierSettings')} />
-    </HeaderButtons>
+          {hasCustomFilters && (
+            <View
+              style={styles.filtersChip}
+              pointerEvents="none"
+              testID="courierFiltersChip"
+            />
+          )}
+        </View>
+        <HeaderButton iconName="settings-outline" onPress={() => navigation.navigate('CourierSettings')} />
+      </HeaderButtons>
+    </View>
   )
 }
 

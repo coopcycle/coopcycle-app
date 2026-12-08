@@ -13,10 +13,13 @@ import { Text } from '@/components/ui/text';
 import ItemSeparator from '../../components/ItemSeparator';
 import {
   useGetMyShiftsQuery,
+  useGetMyTimeTrackingQuery,
   useGetShiftActivitiesQuery,
 } from '../../redux/api/slice';
+import { selectIsTimeTrackingEnabled } from '../../redux/App/selectors';
 import { selectShiftSelectedWeek } from '../../redux/Shift/selectors';
 import ShiftListItem from './components/ShiftListItem';
+import ShiftClockSummary from './components/ShiftClockSummary';
 import WeekSelectHeader from './components/WeekSelectHeader';
 import { getWeekRange, groupShiftsByDay } from './utils';
 
@@ -32,6 +35,10 @@ export default function MyShiftsPage() {
     isFetching,
     refetch,
   } = useGetMyShiftsQuery(range);
+
+  const isTimeTrackingEnabled = useSelector(selectIsTimeTrackingEnabled);
+  const { data: timeTracking, refetch: refetchTimeTracking } =
+    useGetMyTimeTrackingQuery(range.after, { skip: !isTimeTrackingEnabled });
 
   const sections = groupShiftsByDay(shifts).map(({ day, data }) => ({
     title: day,
@@ -54,7 +61,15 @@ export default function MyShiftsPage() {
               : undefined
           }
           refreshControl={
-            <RefreshControl refreshing={isFetching} onRefresh={refetch} />
+            <RefreshControl
+              refreshing={isFetching}
+              onRefresh={() => {
+                refetch();
+                if (isTimeTrackingEnabled) {
+                  refetchTimeTracking();
+                }
+              }}
+            />
           }
           sections={sections}
           keyExtractor={item => `${item['@id']}`}
@@ -62,8 +77,16 @@ export default function MyShiftsPage() {
             <ShiftListItem
               shift={item}
               activities={activities}
-              showDate={false}
-            />
+              showDate={false}>
+              {isTimeTrackingEnabled ? (
+                <ShiftClockSummary
+                  shift={item}
+                  entry={timeTracking?.entries.find(
+                    e => e.shift === item['@id'],
+                  )}
+                />
+              ) : null}
+            </ShiftListItem>
           )}
           renderSectionHeader={({ section: { title } }) => (
             <Heading size="sm" className="p-2">

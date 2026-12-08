@@ -283,9 +283,60 @@ export type ShiftUser = {
   username: string;
 };
 
+// Worked time of an assignment, when it differs from the plan — declared by
+// the courier, or validated by a dispatcher from the clock-in/out (time
+// tracking). See the web app's ShiftTimeAdjustment.
+export type ShiftTimeAdjustment = {
+  startsAt: string;
+  endsAt: string;
+  breakMinutes: number;
+  comment?: string | null;
+  source?: 'report' | 'duty';
+  validatedAt?: string | null;
+};
+
 export type ShiftAssignment = JsonLdEntity & {
   user: ShiftUser;
   createdAt: string;
+  adjustment?: ShiftTimeAdjustment | null;
+};
+
+// GET/PUT /api/me/duty — whether the courier is clocked in (time tracking)
+export type DutyStatus = {
+  enabled: boolean;
+  onDuty: boolean;
+  since: string | null;
+  currentShift: {
+    shift: Uri;
+    activity: string;
+    startsAt: string;
+    endsAt: string;
+  } | null;
+};
+
+export type TimeTrackingStatus =
+  | 'upcoming'
+  | 'missing'
+  | 'open'
+  | 'pending'
+  | 'reported'
+  | 'validated';
+
+// One of the courier's planned shifts vs their clock-in/out
+export type TimeTrackingEntry = {
+  shift: Uri;
+  plannedStartsAt: string;
+  plannedEndsAt: string;
+  clockIn: string | null;
+  clockOut: string | null;
+  workedMinutes: number;
+  status: TimeTrackingStatus;
+};
+
+export type MyTimeTracking = {
+  week: string | null;
+  enabled: boolean;
+  entries: TimeTrackingEntry[];
 };
 
 export type ShiftWaitlistEntry = JsonLdEntity & {
