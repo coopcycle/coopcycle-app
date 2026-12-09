@@ -54,6 +54,7 @@
     "HOLIDAY_STATUS_PENDING": "Pending",
     "HOLIDAY_STATUS_APPROVED": "Approved",
     "HOLIDAY_STATUS_REJECTED": "Rejected",
+    "SICK_LEAVE": "Sick leave",
     "HOLIDAY_DELETE_CONFIRM_TITLE": "Cancel this request?",
     "HOLIDAY_DELETE_CONFIRM_MESSAGE": "Are you sure you want to cancel this holiday request?",
     "ITEM_one": "{{count}} product",

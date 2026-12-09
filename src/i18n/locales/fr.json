@@ -54,6 +54,7 @@
     "HOLIDAY_STATUS_PENDING": "En attente",
     "HOLIDAY_STATUS_APPROVED": "Approuvée",
     "HOLIDAY_STATUS_REJECTED": "Refusée",
+    "SICK_LEAVE": "Arrêt maladie",
     "HOLIDAY_DELETE_CONFIRM_TITLE": "Annuler cette demande ?",
     "HOLIDAY_DELETE_CONFIRM_MESSAGE": "Voulez-vous vraiment annuler cette demande de congé ?",
     "ITEM_one": "{{count}} article",

@@ -374,11 +374,17 @@ export type Shift = JsonLdEntity & {
 
 export type HolidayRequestStatus = 'pending' | 'approved' | 'rejected';
 
+// A sick leave is recorded by a dispatcher, never requested from the app, and
+// is approved right away
+export type HolidayRequestType = 'holiday' | 'sick_leave';
+
 export type HolidayRequest = JsonLdEntity & {
   id: number;
   startDate: string;
   endDate: string;
   status: HolidayRequestStatus;
+  // Missing on instances that predate sick leaves: those are all holidays
+  type?: HolidayRequestType;
   comment?: string | null;
   createdAt: string;
 };

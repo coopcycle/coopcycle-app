@@ -113,9 +113,16 @@ export default function HolidayRequestsPage() {
                   {!!item.comment && <Text>{item.comment}</Text>}
                 </VStack>
                 <VStack space="xs" className="items-end">
-                  <Badge action={statusAction[item.status]}>
-                    <BadgeText>{t(statusLabelKey[item.status])}</BadgeText>
-                  </Badge>
+                  {item.type === 'sick_leave' ? (
+                    // No approval workflow, so the status would say nothing
+                    <Badge action="info">
+                      <BadgeText>{t('SICK_LEAVE')}</BadgeText>
+                    </Badge>
+                  ) : (
+                    <Badge action={statusAction[item.status]}>
+                      <BadgeText>{t(statusLabelKey[item.status])}</BadgeText>
+                    </Badge>
+                  )}
                   {item.status === 'pending' && (
                     <Pressable onPress={() => onDelete(item)}>
                       <Text className="text-error-600">{t('CANCEL')}</Text>
